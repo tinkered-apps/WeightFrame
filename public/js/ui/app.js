@@ -4,7 +4,7 @@
   const { fmt } = FH;
   const $ = (id) => document.getElementById(id);
   // Shown in the footer. public/sw.js names its cache after it; bump both together (see AGENTS.md).
-  const APP_VERSION = '1.12';
+  const APP_VERSION = '1.13';
   const STORE = 'weightframe.v1';
   const THEME_STORE = 'weightframe.theme';
   const DISCLAIMER_STORE = 'weightframe.disclaimerDismissed';
@@ -321,6 +321,7 @@
     const board = $('board');
     const { html, nav } = FH.board.render(r, { outlookChartW, animate });
     board.innerHTML = html;
+    FH.fmt.applyGeo(board);
     return nav;
   }
   function update() {
@@ -417,6 +418,7 @@
     panelReturn = document.activeElement;
     $('detailPanelTitle').textContent = title;
     $('detailPanelBody').innerHTML = html;
+    FH.fmt.applyGeo($('detailPanelBody'));
     $('detailPanel').hidden = false;
     document.body.classList.add('has-sheet');
     requestAnimationFrame(() => $('detailPanelClose').focus());

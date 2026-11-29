@@ -206,20 +206,20 @@
     const pct = (v) => (v / max * 100);
     const seg = (cls, v, label) => {
       const w = pct(v);
-      return `<span class="bal__seg bal__seg--${cls}${w < 13 ? ' is-tight' : ''}" style="width:${w.toFixed(2)}%"><b>${label}</b><span>${fmt.n(v)}</span></span>`;
+      return `<span class="bal__seg bal__seg--${cls}${w < 13 ? ' is-tight' : ''}" data-geo="width:${w.toFixed(2)}%"><b>${label}</b><span>${fmt.n(v)}</span></span>`;
     };
     const surplus = eat > out;
     const gapFrom = Math.min(eat, out), gapTo = Math.max(eat, out);
     const gapLabel = surplus ? 'Surplus' : 'Deficit';
-    const gap = `<span class="bal__gap${surplus ? ' is-surplus' : ''}" style="left:${pct(gapFrom).toFixed(2)}%;width:${pct(gapTo - gapFrom).toFixed(2)}%"><i class="bal__cord"></i><b class="bal__gap-label">${gapLabel} <span>${fmt.n(gapTo - gapFrom)}</span> kcal/day</b></span>`;
+    const gap = `<span class="bal__gap${surplus ? ' is-surplus' : ''}" data-geo="left:${pct(gapFrom).toFixed(2)}%;width:${pct(gapTo - gapFrom).toFixed(2)}%"><i class="bal__cord"></i><b class="bal__gap-label">${gapLabel} <span>${fmt.n(gapTo - gapFrom)}</span> kcal/day</b></span>`;
 
     // The at-goal note hangs above the burn bar on a leader line that ends at the tick.
     let note = '', tick = '';
     const goalBurn = p.days && p.lossKg > 0.25 ? p.maintenanceAtGoal + extra : null;
     if (goalBurn) {
       const x = pct(goalBurn), end = x > 55;
-      tick = `<i class="bal__tick" style="left:${x.toFixed(2)}%"></i>`;
-      note = `<div class="bal__notes"><p class="bal__note${end ? ' is-end' : ''}" style="${end ? `right:${(100 - x).toFixed(2)}%` : `left:${x.toFixed(2)}%`}">At your goal you will burn about <b>${fmt.kcal(goalBurn)} kcal/day</b>, so the same intake leaves a smaller gap every week. ${c(['hall2011'])}</p></div>`;
+      tick = `<i class="bal__tick" data-geo="left:${x.toFixed(2)}%"></i>`;
+      note = `<div class="bal__notes"><p class="bal__note${end ? ' is-end' : ''}" data-geo="${end ? `right:${(100 - x).toFixed(2)}%` : `left:${x.toFixed(2)}%`}">At your goal you will burn about <b>${fmt.kcal(goalBurn)} kcal/day</b>, so the same intake leaves a smaller gap every week. ${c(['hall2011'])}</p></div>`;
     }
     const body = `<div class="bal">
         ${note}
@@ -247,7 +247,7 @@
     const shownTot = parts.reduce((a, x) => a + x.v, 0) || tot;
     const pcts = roundParts(parts.map((x) => x.v / shownTot * 100), 0);
     const waterUp = d.water > 0.05 ? `<p class="small">Glycogen and its water rise by ${fmt.mass(d.water)}, because you eat more carbohydrate than before, so the scale drops less than this.</p>` : '';
-    const bar = `<div class="stackbar" role="img" aria-label="Composition of projected loss">${parts.map((x) => `<span class="stackbar__${x.cls}" style="flex:${x.v} 0 0" title="${x.k}: ${fmt.mass(x.v)}"></span>`).join('')}</div>`;
+    const bar = `<div class="stackbar" role="img" aria-label="Composition of projected loss">${parts.map((x) => `<span class="stackbar__${x.cls}" data-geo="flex:${x.v} 0 0" title="${x.k}: ${fmt.mass(x.v)}"></span>`).join('')}</div>`;
     const rows = parts.map((x, i) => `<li><i class="lg lg--${x.cls}"></i><span class="split__k">${x.k}</span><b class="split__v">${fmt.n(shown[i], 1)} ${fmt.massUnit()}</b><span class="split__p">${fmt.n(pcts[i])}%</span></li>`).join('');
     const body = `<p class="big-stat">${fmt.n(shown.reduce((a, b) => a + b, 0), 1)} ${fmt.massUnit()}</p>${bar}<ul class="split">${rows}</ul>${waterUp}
       <p class="small muted">The lean share depends on how much fat you start with (Forbes' curve): the leaner you are, the more of each kilogram comes from lean tissue. ${c(['hall2007', 'hall2011'])}</p>`;
@@ -429,16 +429,16 @@
       return `<div class="kbar">
         <span class="kbar__k">${b.label} ${c(b.refs)}<em class="kbar__note">${b.note}</em></span>
         <span class="kbar__track"><i class="kbar__mid"></i>
-          <i class="kbar__fill${b.v > 0 ? ' kbar__fill--adds' : ' kbar__fill--cuts'}${b.derived ? ' kbar__fill--derived' : ''}" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%"></i>
-          ${you > 0 ? `<i class="kbar__you${offScale ? ' kbar__you--off' : ''}" style="left:${pos(-you)}%"></i>` : ''}
+          <i class="kbar__fill${b.v > 0 ? ' kbar__fill--adds' : ' kbar__fill--cuts'}${b.derived ? ' kbar__fill--derived' : ''}" data-geo="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%"></i>
+          ${you > 0 ? `<i class="kbar__you${offScale ? ' kbar__you--off' : ''}" data-geo="left:${pos(-you)}%"></i>` : ''}
         </span>
         <span class="kbar__v">${b.v > 0 ? '+' : '−'}${fmt.n(Math.abs(b.v))}</span>
       </div>`;
     };
     const ticks = [-span, -span / 2, 0, span / 2, span];
     const axis = `<div class="kbar kbar--axis"><span></span><span class="kbar__track">
-      ${ticks.map((t) => `<b style="left:${pos(t)}%">${t > 0 ? '+' : t < 0 ? '−' : ''}${fmt.n(Math.abs(t))}</b>`).join('')}
-      ${you > 0 ? `<i class="kbar__you kbar__you--axis${offScale ? ' kbar__you--off' : ''}" style="left:${pos(-you)}%"></i>` : ''}
+      ${ticks.map((t) => `<b data-geo="left:${pos(t)}%">${t > 0 ? '+' : t < 0 ? '−' : ''}${fmt.n(Math.abs(t))}</b>`).join('')}
+      ${you > 0 ? `<i class="kbar__you kbar__you--axis${offScale ? ' kbar__you--off' : ''}" data-geo="left:${pos(-you)}%"></i>` : ''}
     </span><span class="kbar__v">kcal/day</span></div>`;
     const youNote = you > 0
       ? `<p class="small muted">The amber line marks your own starting deficit, ${fmt.n(you)} kcal a day. The largest effect here is 508 kcal a day, about ${Math.round(508 / you * 100)}% of it.${offScale ? ' Your deficit sits past the left edge of this axis.' : ''}</p>`
@@ -506,10 +506,10 @@
       ${cell('Water', fmt.n(n.water.litres, 1), 'L', 'From drinks and food ' + c(n.water.refs))}
     </div>`;
     // Acceptable ranges drawn on one 0-100% axis, so the three overlap visibly.
-    const share = (label, cls, [a, b]) => `<div class="share__row"><span class="share__k">${label}</span><span class="share__track"><i class="share__bar share__bar--${cls}" style="left:${a}%;width:${b - a}%"></i></span><span class="share__v">${a}–${b}%</span></div>`;
+    const share = (label, cls, [a, b]) => `<div class="share__row"><span class="share__k">${label}</span><span class="share__track"><i class="share__bar share__bar--${cls}" data-geo="left:${a}%;width:${b - a}%"></i></span><span class="share__v">${a}–${b}%</span></div>`;
     const shareBlock = `<div class="share"><h3 class="col-title">Share of energy ${c(['iom2005'])}</h3>
       ${share('Carbohydrate', 'carb', n.amdr.carbs.pct)}${share('Fat', 'fat', n.amdr.fat.pct)}${share('Protein', 'protein', n.amdr.protein.pct)}
-      <div class="share__row share__row--axis"><span></span><span class="share__track">${[0, 25, 50, 75, 100].map((v) => `<b style="left:${v}%">${v}%</b>`).join('')}</span><span></span></div></div>`;
+      <div class="share__row share__row--axis"><span></span><span class="share__track">${[0, 25, 50, 75, 100].map((v) => `<b data-geo="left:${v}%">${v}%</b>`).join('')}</span><span></span></div></div>`;
     const athlete = n.protein.athlete ? `<p class="small muted">Lean athletes in a deficit ${c(n.protein.athlete.refs)}: ${gv(n.protein.athlete.grams[0], n.protein.athlete.grams[1])} g.</p>` : '';
     const body = `${cells}${athlete}
       <div class="cols cols--targets"><div class="cols__col">${shareBlock}</div>
@@ -706,7 +706,7 @@
     const isYours = closest && Math.abs(closest.deficit - p.deficit) <= 75;
     const maxGoalDays = Math.max(1, ...p.scenarios.filter((s) => s.goalDay).map((s) => s.goalDay));
     const goalCell = (s) => s.goalDay
-      ? `<span class="mini-bar"><span class="mini-bar__track"><span class="mini-bar__fill" style="width:${Math.round((maxGoalDays - s.goalDay) / maxGoalDays * 100)}%"></span></span><b>${fmt.weeks(s.goalDay)}</b></span>`
+      ? `<span class="mini-bar"><span class="mini-bar__track"><span class="mini-bar__fill" data-geo="width:${Math.round((maxGoalDays - s.goalDay) / maxGoalDays * 100)}%"></span></span><b>${fmt.weeks(s.goalDay)}</b></span>`
       : `<span class="mini-bar mini-bar--empty"><span class="mini-bar__track"></span><b>—</b></span>`;
     const body = `<p class="small muted">Same model, constant intake from today. Guideline diets use a 500–750 kcal/day deficit. ${c(['jensen2014'])}</p>
       <div class="table-wrap"><table><thead><tr><th class="num">Deficit</th><th class="num">Intake</th><th class="num">12 wk</th><th class="num">26 wk</th><th class="num">1 year</th><th class="num">Time to goal</th></tr></thead><tbody>

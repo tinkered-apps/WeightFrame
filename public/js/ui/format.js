@@ -62,4 +62,20 @@
     LB, IN,
   };
   FH.fmt = fmt;
+
+  /* The CSP's style-src allows no inline styles, so chart markup carries positions
+   * and sizes in data-geo ("left:12.50%;width:30%") and applyGeo() sets them through
+   * element.style once the markup is in the page. Only numeric geometry is applied. */
+  const GEO_PROPS = new Set(['left', 'right', 'width', 'flex']);
+  const GEO_VALUE = /^-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?%?(?: -?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?%?)*$/i;
+  fmt.applyGeo = (scope) => {
+    for (const el of scope.querySelectorAll('[data-geo]')) {
+      for (const decl of el.dataset.geo.split(';')) {
+        const at = decl.indexOf(':');
+        const prop = decl.slice(0, at).trim(), value = decl.slice(at + 1).trim();
+        if (GEO_PROPS.has(prop) && GEO_VALUE.test(value)) el.style.setProperty(prop, value);
+      }
+      el.removeAttribute('data-geo');
+    }
+  };
 })(typeof self !== 'undefined' ? self : this);
