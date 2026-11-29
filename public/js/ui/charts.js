@@ -35,7 +35,7 @@
   /* ---------- Tooltip plumbing ---------- */
   const tip = () => document.getElementById('tooltip');
   function showTip(html, x, y) {
-    const t = tip(); t.innerHTML = html; t.hidden = false;
+    const t = tip(); t.innerHTML = html; fmt.applyGeo(t); t.hidden = false;
     const r = t.getBoundingClientRect();
     let left = x + 14, top = y + 14;
     if (left + r.width > window.innerWidth - 8) left = Math.max(8, x - r.width - 14);
@@ -263,12 +263,12 @@
     const pos = (v) => ((v - lo) / (hi - lo) * 100).toFixed(2) + '%';
     const f = o.format || ((v) => fmt.n(v));
     const ticks = niceTicks(lo, hi, 4);
-    let under = ticks.map((t) => `<i class="dots__grid" style="left:${pos(t)}"></i>`).join('');
+    let under = ticks.map((t) => `<i class="dots__grid" data-geo="left:${pos(t)}"></i>`).join('');
     if (o.band) {
       const b0 = Math.max(lo, o.band[0]), b1 = Math.min(hi, o.band[1]);
-      if (b1 > b0) under = `<i class="dots__band" style="left:${pos(b0)};width:${((b1 - b0) / (hi - lo) * 100).toFixed(2)}%"></i>` + under;
+      if (b1 > b0) under = `<i class="dots__band" data-geo="left:${pos(b0)};width:${((b1 - b0) / (hi - lo) * 100).toFixed(2)}%"></i>` + under;
     }
-    if (o.marker != null) under += `<i class="dots__marker" style="left:${pos(o.marker)}"></i>`;
+    if (o.marker != null) under += `<i class="dots__marker" data-geo="left:${pos(o.marker)}"></i>`;
     let h = `<div class="dots" role="img" aria-label="${fmt.esc(o.aria || '')}">`;
     const keys = [];
     if (o.band) keys.push(`<span><i class="lg lg--band-light"></i>${fmt.esc(o.bandLabel || '')}</span>`);
@@ -276,9 +276,9 @@
     keys.push('<span><i class="lg lg--you"></i>' + fmt.esc(o.primaryLabel || 'used') + '</span>');
     for (const r of rows) {
       const cls = r.primary ? ' is-primary' : r.muted ? ' is-muted' : '';
-      h += `<div class="dots__row${cls}" title="${fmt.esc(r.label + ': ' + f(r.value) + (r.note ? ' – ' + r.note : ''))}"><span class="dots__label">${fmt.esc(r.label)}</span><span class="dots__track">${under}<i class="dots__stem" style="width:${pos(r.value)}"></i><i class="dots__dot" style="left:${pos(r.value)}"></i></span><span class="dots__val">${f(r.value)}</span></div>`;
+      h += `<div class="dots__row${cls}" title="${fmt.esc(r.label + ': ' + f(r.value) + (r.note ? ' – ' + r.note : ''))}"><span class="dots__label">${fmt.esc(r.label)}</span><span class="dots__track">${under}<i class="dots__stem" data-geo="width:${pos(r.value)}"></i><i class="dots__dot" data-geo="left:${pos(r.value)}"></i></span><span class="dots__val">${f(r.value)}</span></div>`;
     }
-    h += `<div class="dots__row dots__row--axis"><span></span><span class="dots__track">${ticks.map((t) => `<b style="left:${pos(t)}">${f(t)}</b>`).join('')}</span><span></span></div></div>`;
+    h += `<div class="dots__row dots__row--axis"><span></span><span class="dots__track">${ticks.map((t) => `<b data-geo="left:${pos(t)}">${f(t)}</b>`).join('')}</span><span></span></div></div>`;
     const hasPrimary = rows.some((r) => r.primary);
     return { html: h + `<div class="legend">${hasPrimary ? keys.join('') : keys.slice(0, -1).join('')}</div>`, bind() {} };
   }
@@ -293,12 +293,12 @@
     let h = `<div class="scale${o.compact ? ' scale--compact' : ''}"><div class="scale__track">`;
     segs.forEach((s, i) => {
       const w = pos(s.to) - pos(s.from);
-      h += `<span class="scale__seg${i === on ? ' is-on' : ''}" data-level="${s.level != null ? s.level : ''}" style="flex:${w} 0 0" title="${fmt.esc(s.label)}"></span>`;
+      h += `<span class="scale__seg${i === on ? ' is-on' : ''}" data-level="${s.level != null ? s.level : ''}" data-geo="flex:${w} 0 0" title="${fmt.esc(s.label)}"></span>`;
     });
     h += '</div>';
-    for (const s of segs.slice(1)) h += `<span class="scale__tick" style="left:${pos(s.from)}%">${f(s.from)}</span>`;
+    for (const s of segs.slice(1)) h += `<span class="scale__tick" data-geo="left:${pos(s.from)}%">${f(s.from)}</span>`;
     const lvl = on >= 0 && segs[on].level != null ? segs[on].level : '';
-    h += `<span class="scale__pin" data-level="${lvl}" style="left:${pos(value)}%">${o.compact ? '' : `<b>${f(value)}</b>`}<i></i></span></div>`;
+    h += `<span class="scale__pin" data-level="${lvl}" data-geo="left:${pos(value)}%">${o.compact ? '' : `<b>${f(value)}</b>`}<i></i></span></div>`;
     return h;
   }
 
@@ -308,11 +308,11 @@
     const span = o.max - o.min;
     const pos = (v) => Math.max(0, Math.min(100, (v - o.min) / span * 100)).toFixed(2);
     let h = `<div class="meter" aria-hidden="true"><div class="meter__track">`;
-    if (o.band) h += `<i class="meter__band" style="left:${pos(o.band[0])}%;width:${(pos(o.band[1]) - pos(o.band[0])).toFixed(2)}%"></i>`;
-    if (o.fill) h += `<i class="meter__fill" style="width:${pos(o.value)}%"></i>`;
+    if (o.band) h += `<i class="meter__band" data-geo="left:${pos(o.band[0])}%;width:${(pos(o.band[1]) - pos(o.band[0])).toFixed(2)}%"></i>`;
+    if (o.fill) h += `<i class="meter__fill" data-geo="width:${pos(o.value)}%"></i>`;
     h += `</div>`;
-    if (o.value != null && !o.fill) h += `<i class="meter__pin" data-level="${o.level != null ? o.level : ''}" style="left:${pos(o.value)}%"></i>`;
-    if (o.ticks) h += o.ticks.map((t) => `<span class="meter__tick" style="left:${pos(t.v)}%">${t.label}</span>`).join('');
+    if (o.value != null && !o.fill) h += `<i class="meter__pin" data-level="${o.level != null ? o.level : ''}" data-geo="left:${pos(o.value)}%"></i>`;
+    if (o.ticks) h += o.ticks.map((t) => `<span class="meter__tick" data-geo="left:${pos(t.v)}%">${t.label}</span>`).join('');
     return h + '</div>';
   }
 

@@ -162,6 +162,7 @@ test('the footer credits Kuba, headers are strict and no page logs errors', asyn
 
   const response = await page.goto('/');
   expect(response.headers()['content-security-policy']).toContain("default-src 'self'");
+  expect(response.headers()['content-security-policy']).not.toContain('unsafe-inline');
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
   const credit = page.locator('.footer-credit');
   await expect(credit).toHaveText(`WeightFrame v${APP_VERSION} by Kuba · tinkered.app · Privacy`);

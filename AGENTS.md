@@ -14,9 +14,10 @@ python scripts/build_growth_data.py  # regenerate public/js/data/growth-refs.js 
 ```
 
 Workers Builds (Worker settings, Builds) deploys every push to `main`: empty build command, deploy
-command `npm run deploy`; other branches run `npm test`. Playwright is not part of the deploy gate:
-the Workers Builds image cannot start Chromium (no root, no system libraries). Run
-`npm run test:e2e` locally before pushing any change to what the browser receives. Run
+command `npm run deploy`; other branches run `npm test`. The Workers Builds image cannot start
+Chromium (no root, no system libraries), so run `npm run test:e2e` locally before pushing any change
+to what the browser receives. CI (`.github/workflows/ci.yml`) runs `npm test` and `npm run test:e2e`
+on every pull request, and the `main` ruleset requires its `test` check before a squash merge. Run
 `check_refs.js` after changing `refs.js`; it is not in `npm test` because it depends on Crossref and
 NCBI being reachable.
 
@@ -89,4 +90,4 @@ e2e/                      Playwright tests
 - Link preview: the `og:*` tags in `public/index.html` point to `public/icons/social-card.png` (1200×630), static English with absolute URLs because crawlers do not run scripts.
 - Page structure: the masthead holds the `h1` and a navigation of three buttons (`aria-current="page"` marks the open one). They are not an ARIA tablist, because the Dashboard button also opens its section links and a tablist may hold nothing but tabs. Each section is its own `<main>`, with the two closed ones `hidden`. Dashboard headings run `h2` (section), `h3` (card or column title), `h4`.
 - Colour: `--blue-ink` is the blue for text on `--blue-soft`; plain `--blue` on that tint is below 4.5:1 in the light theme.
-- Security headers: `public/_headers` sets a strict CSP (`script-src 'self'`): no inline scripts, no external origins. Inline styles are allowed (charts position elements with `style`).
+- Security headers: `public/_headers` sets a strict CSP (`script-src 'self'`): no inline scripts, no external origins. `style-src 'self'` too: no `style` attributes or `<style>` blocks. Chart markup carries positions and sizes in `data-geo` (`left:12.5%;width:30%`), and `FH.fmt.applyGeo()` sets them through `element.style` after the markup is inserted (board, detail panel, tooltip), numbers only. `tests/csp.test.js` checks both.
